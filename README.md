@@ -86,7 +86,7 @@ Erwarteter Zustand nach einer Erstinstallation: 14 Standarditems, alle Pflichtit
 
 ## Statistik-Zeitraum
 
-Gemeinsame Kalenderachse für alle Items, Filter für 7, 30, 90 Tage, gesamten oder benutzerdefinierten Zeitraum. Messpunkte zeigen Datum, Beschriftung und Code beim Antippen. Häufigkeitslisten entfallen; fehlende Tage bleiben Lücken.
+Gemeinsame Kalenderachse für alle Items mit erstem und letztem Datum sowie dynamischen, kalenderorientierten Zwischenbeschriftungen abhängig von Bildschirmbreite und Zeitraum, Filter für 7, 30, 90 Tage, gesamten oder benutzerdefinierten Zeitraum. Messpunkte zeigen Datum, Beschriftung und Code beim Antippen. Häufigkeitslisten entfallen; fehlende Tage bleiben Lücken.
 
 ## Technischer Aufbau
 
