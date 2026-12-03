@@ -1,4 +1,4 @@
-MMM v0.1.3
+MMM v0.1.4
 Linux: In diesem Ordner ein Terminal öffnen und python3 -m http.server 8000 --bind 127.0.0.1 ausführen. Im Browser http://localhost:8000 öffnen. Immer dieselbe Adresse und denselben Browser verwenden.
 iPhone: Ordner über einen vertrauenswürdigen HTTPS-Webserver bereitstellen, in Safari öffnen, Teilen > Zum Home-Bildschirm. Offline nach erfolgreichem Laden möglich. PC-Daten per JSON-Backup übertragen.
 Daten liegen in localStorage, nicht auf dem Server. Browserdaten können gelöscht werden; regelmäßig JSON exportieren. Backup ist unverschlüsselt und enthält sensible Daten. CSV ist im Langformat. Änderungen am Fragebogen erzeugen neue Versionen; bestehende Einträge behalten ihre ursprüngliche Definition. Entfernte Items bleiben in alten Einträgen erhalten. Statistik enthält auch Entwürfe und trennt geänderte Antwortskalen. Keine medizinische Diagnose. Keine externen Bibliotheken.
