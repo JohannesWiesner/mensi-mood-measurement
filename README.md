@@ -120,3 +120,15 @@ Gemeinsame Kalenderachse für alle Items mit dynamisch ausgewählten tatsächlic
 - Offline-Cache aktualisiert.
 
 Ein praktischer Gerätetest der Änderungen ist noch ausstehend.
+
+## Automatisierte Tests
+
+Playwright ist ausschließlich eine Entwicklungsabhängigkeit. Die App selbst bleibt unverändert und benötigt keine externen Bibliotheken. Voraussetzungen: Node.js 22, npm und Python 3.
+
+```bash
+npm install
+npx playwright install --with-deps
+npm test
+```
+
+Die Tests starten einen lokalen HTTP-Server und verwenden isolierte Browserprofile mit synthetischen Testdaten. Getestet werden Chromium (Pixel 7), WebKit (iPhone 13) und Firefox (Desktop). Offline-Tests laufen in Chromium und WebKit. GitHub Actions führt die Tests bei Pushes und Pull Requests aus. Mobile Emulation ersetzt keine echten Gerätetests.
