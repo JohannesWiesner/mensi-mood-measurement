@@ -16,16 +16,14 @@ function daily(){let r=record(),f=active(),a=r?.answers||{};return `<section><di
 function history(){return `<section><h2>Verlauf</h2>${db.records.filter(r=>r.formId===fid).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<p><button data-date="${r.date}">${r.date.split('-').reverse().join('.')} · ${Object.keys(r.answers).length}/${r.schema.items.length} · ${r.complete?'Fertig':'Entwurf'}</button></p>`).join('')||'Noch keine Einträge.'}</section>`}
 let statRange='all',statFrom='',statTo='';
 const dayMs=86400000, dateISO=t=>new Date(t).toISOString().slice(0,10), shortDate=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'UTC'});
-function calendarTicks(start,end,width){
- if(start===end)return [start];
- const span=(end-start)/dayMs,slots=Math.max(1,Math.floor(width/65)),target=span/slots;
- let step=[1,2,7,14,30,90,180,365,730,1825,3650].find(v=>v>=target)||Math.ceil(target/365)*365;
- let candidates=[];
- if(step<30){let t=step<7?start+step*dayMs:start+((8-new Date(start).getUTCDay())%7||7)*dayMs;for(;t<end;t+=step*dayMs)candidates.push(t)}
- else{let months=step===30?1:step===90?3:step===180?6:Math.max(12,Math.round(step/365)*12),d=new Date(start),m=d.getUTCFullYear()*12+d.getUTCMonth(),next=Math.floor(m/months)*months+months;for(let t=Date.UTC(Math.floor(next/12),next%12,1);t<end;next+=months,t=Date.UTC(Math.floor(next/12),next%12,1))candidates.push(t)}
- let out=[start],minGap=(end-start)*65/Math.max(65,width);for(let t of candidates)if(t-out.at(-1)>=minGap&&end-t>=minGap)out.push(t);out.push(end);return out;
+function calendarTicks(start,end,width,dates){
+ let ds=[...new Set(dates)].sort((a,b)=>a-b);if(ds.length<=1)return ds;
+ let gap=(end-start)*65/Math.max(65,width),out=[ds[0]],last=ds.at(-1);
+ for(let t of ds.slice(1,-1))if(t-out.at(-1)>=gap&&last-t>=gap)out.push(t);
+ if(last-out.at(-1)<gap&&out.length>1)out.pop();
+ out.push(last);return out;
 }
-function refreshCalendarTicks(){for(let svg of document.querySelectorAll('svg[data-axis-start]')){let start=Number(svg.dataset.axisStart),end=Number(svg.dataset.axisEnd),width=svg.getBoundingClientRect().width*280/350;if(!width)continue;let group=svg.querySelector('.calendar-ticks');group.innerHTML=calendarTicks(start,end,width).map(t=>{let x=start===end?175:35+(t-start)/(end-start)*280;return '<text x="'+x+'" y="134" font-size="9" text-anchor="middle" fill="currentColor">'+shortDate(t)+'</text>'}).join('')}}
+function refreshCalendarTicks(){for(let svg of document.querySelectorAll('svg[data-axis-start]')){let start=Number(svg.dataset.axisStart),end=Number(svg.dataset.axisEnd),width=svg.getBoundingClientRect().width*280/350;if(!width)continue;let group=svg.querySelector('.calendar-ticks');group.innerHTML=calendarTicks(start,end,width,JSON.parse(svg.dataset.axisDates)).map(t=>{let x=start===end?175:35+(t-start)/(end-start)*280;return '<text x="'+x+'" y="134" font-size="9" text-anchor="middle" fill="currentColor">'+shortDate(t)+'</text>'}).join('')}}
 window.addEventListener('resize',refreshCalendarTicks);
 function stats(){
  let all=db.records.filter(r=>r.formId===fid).sort((a,b)=>a.date.localeCompare(b.date)),end=Date.parse(today()),start=Date.parse(all[0]?.date||today());
@@ -34,10 +32,11 @@ function stats(){
  if(!Number.isFinite(start)||!Number.isFinite(end)||start>end)return controls+'<p>Bitte einen gültigen Zeitraum wählen.</p></section>';
  let rs=all.filter(r=>Date.parse(r.date)>=start&&Date.parse(r.date)<=end),groups=new Map();
  for(let r of rs)for(let i of r.schema.items){let k=i.id+'|'+JSON.stringify(i.options);if(!groups.has(k))groups.set(k,{i,points:[]});if(Number.isFinite(r.answers[i.id]))groups.get(k).points.push({date:r.date,v:r.answers[i.id]})}
+ let axisDates=[...new Set([...groups.values()].flatMap(g=>g.points.map(p=>Date.parse(p.date))))].sort((a,b)=>a-b);
  let span=(end-start)/dayMs,x=t=>span?35+(t-start)/(end-start)*280:175;
  return controls+`<p>${rs.length} erfasste Tage (inklusive Entwürfe). Fehlende Antworten werden ignoriert. Geänderte Skalen werden getrennt ausgewertet.</p></section>`+([...groups.values()].filter(g=>g.points.length).map(({i,points})=>{
  let vs=points.map(p=>p.v),sorted=[...vs].sort((a,b)=>a-b),mid=(sorted[Math.floor((vs.length-1)/2)]+sorted[Math.floor(vs.length/2)])/2,lo=Math.min(...i.options.map(o=>o.code)),hi=Math.max(...i.options.map(o=>o.code)),y=v=>15+(hi-v)/(hi-lo)*100;
- return `<article><h3>${esc(i.name)}</h3><p>n = ${vs.length} · Median ${mid} · Mittelwert ${(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(2)}</p><svg viewBox="0 0 350 145" role="group" data-axis-start="${start}" data-axis-end="${end}" aria-label="Verlauf ${esc(i.name)}">${i.options.map(o=>`<text x="5" y="${y(o.code)+4}" font-size="10" fill="currentColor">${o.code}</text><line x1="30" x2="330" y1="${y(o.code)}" y2="${y(o.code)}" stroke="currentColor" opacity=".15"/>`).join('')}<g class="calendar-ticks"></g>${points.map((p,j)=>`${j&&Date.parse(p.date)-Date.parse(points[j-1].date)===dayMs?`<line x1="${x(Date.parse(points[j-1].date))}" y1="${y(points[j-1].v)}" x2="${x(Date.parse(p.date))}" y2="${y(p.v)}" stroke="#a77b94" stroke-width="2"/>`:''}<g role="button" tabindex="0" data-point="${esc(shortDate(Date.parse(p.date))+' · '+(i.options.find(o=>o.code===p.v)?.label||'')+' ('+p.v+')')}" aria-label="${esc(p.date+' '+(i.options.find(o=>o.code===p.v)?.label||'')+' '+p.v)}"><circle cx="${x(Date.parse(p.date))}" cy="${y(p.v)}" r="3" fill="#a77b94"/><circle cx="${x(Date.parse(p.date))}" cy="${y(p.v)}" r="9" fill="transparent"/></g>`).join('')}</svg><p class="point-detail" aria-live="polite">Messpunkt antippen</p></article>`
+ return `<article><h3>${esc(i.name)}</h3><p>n = ${vs.length} · Median ${mid} · Mittelwert ${(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(2)}</p><svg viewBox="0 0 350 145" role="group" data-axis-start="${start}" data-axis-end="${end}" data-axis-dates="${JSON.stringify(axisDates)}" aria-label="Verlauf ${esc(i.name)}">${i.options.map(o=>`<text x="5" y="${y(o.code)+4}" font-size="10" fill="currentColor">${o.code}</text><line x1="30" x2="330" y1="${y(o.code)}" y2="${y(o.code)}" stroke="currentColor" opacity=".15"/>`).join('')}<g class="calendar-ticks"></g>${points.map((p,j)=>`${j?`<line x1="${x(Date.parse(points[j-1].date))}" y1="${y(points[j-1].v)}" x2="${x(Date.parse(p.date))}" y2="${y(p.v)}" stroke="#a77b94" stroke-width="2"/>`:''}<g role="button" tabindex="0" data-point="${esc(shortDate(Date.parse(p.date))+' · '+(i.options.find(o=>o.code===p.v)?.label||'')+' ('+p.v+')')}" aria-label="${esc(p.date+' '+(i.options.find(o=>o.code===p.v)?.label||'')+' '+p.v)}"><circle cx="${x(Date.parse(p.date))}" cy="${y(p.v)}" r="3" fill="#a77b94"/><circle cx="${x(Date.parse(p.date))}" cy="${y(p.v)}" r="9" fill="transparent"/></g>`).join('')}</svg><p class="point-detail" aria-live="polite">Messpunkt antippen</p></article>`
  }).join('')||'<p>Keine Messwerte im gewählten Zeitraum.</p>');
 }
 function showPoint(e){let p=e.target.closest('[data-point]');if(p)p.closest('article').querySelector('.point-detail').textContent=p.dataset.point}

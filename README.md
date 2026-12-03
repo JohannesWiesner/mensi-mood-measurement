@@ -1,6 +1,6 @@
 # Mensi-Mood-Measurement (MMM)
 
-Version 0.1.10 · Lokale, installierbare Progressive Web App (PWA) zur täglichen Erfassung von Menstruationsbeschwerden und Wohlbefinden.
+Version 0.1.11 · Lokale, installierbare Progressive Web App (PWA) zur täglichen Erfassung von Menstruationsbeschwerden und Wohlbefinden.
 
 **[App öffnen](https://johanneswiesner.github.io/mensi-mood-measurement/)**
 
@@ -86,7 +86,12 @@ Erwarteter Zustand nach einer Erstinstallation: 14 Standarditems, alle Pflichtit
 
 ## Statistik-Zeitraum
 
-Gemeinsame Kalenderachse für alle Items mit erstem und letztem Datum sowie dynamischen, kalenderorientierten Zwischenbeschriftungen abhängig von Bildschirmbreite und Zeitraum, Filter für 7, 30, 90 Tage, gesamten oder benutzerdefinierten Zeitraum. Messpunkte zeigen Datum, Beschriftung und Code beim Antippen. Häufigkeitslisten entfallen; fehlende Tage bleiben Lücken.
+Gemeinsame Kalenderachse für alle Items mit dynamisch ausgewählten tatsächlichen Erhebungsdaten. Messpunkte zeigen Datum, Beschriftung und Code beim Antippen. Häufigkeitslisten entfallen; aufeinanderfolgende Messpunkte werden auch über fehlende Tage hinweg verbunden.
+
+## Änderungen in v0.1.11
+
+- Nur tatsächliche Erhebungsdaten als Achsenbeschriftungen; bei Platzmangel wird eine Auswahl angezeigt.
+- Linien verbinden aufeinanderfolgende Messpunkte auch über fehlende Tage hinweg, ohne fehlende Werte zu ergänzen.
 
 ## Technischer Aufbau
 
