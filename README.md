@@ -1,6 +1,6 @@
 # Mensi-Mood-Measurement (MMM)
 
-Version 0.1.7 · Lokale, installierbare Progressive Web App (PWA) zur täglichen Erfassung von Menstruationsbeschwerden und Wohlbefinden.
+Version 0.1.8 · Lokale, installierbare Progressive Web App (PWA) zur täglichen Erfassung von Menstruationsbeschwerden und Wohlbefinden.
 
 **[App öffnen](https://johanneswiesner.github.io/mensi-mood-measurement/)**
 
@@ -11,7 +11,7 @@ Version 0.1.7 · Lokale, installierbare Progressive Web App (PWA) zur täglichen
 - Eigene Fragebögen und Items mit Namen, Variablennamen, Beschreibung, Reihenfolge, ganzzahligen Antwortcodes und frei definierbaren Beschriftungen.
 - Alle Standarditems und neuen Items sind zunächst Pflichtitems. Die Checkbox in den Einstellungen kann individuell deaktiviert werden.
 - Bei optionalen Items entfernt erneutes Antippen der ausgewählten Antwort den Wert. Bei Pflichtitems bleibt die Auswahl bestehen.
-- Gleich große Auswahlfelder (44 px hoch), separate Beschriftungen (13 px), deutsche Silbentrennung und bedingte Trennstellen für ausgewählte Standardantworten. Möglichst eine Reihe; bei Platzmangel mehrere Reihen.
+- Gleich große Auswahlfelder (44 px hoch), separate Beschriftungen (11–13 px, je Skala angepasst; ausgewählte Antwort fett), deutsche Silbentrennung und bedingte Trennstellen für ausgewählte Standardantworten. Möglichst eine Reihe; bei Platzmangel mehrere Reihen.
 - Verlauf, itembezogene Statistik, CSV-Export im Langformat sowie JSON-Backup und Wiederherstellung.
 
 ## Standardfragebogen
@@ -91,6 +91,12 @@ Erwarteter Zustand nach einer Erstinstallation: 14 Standarditems, alle Pflichtit
 - `manifest.json`: PWA-Metadaten
 - `sw.js`: Offline-Cache
 - `icon.png`, `icon512.png`: App-Icons
+
+## Änderungen in v0.1.8
+
+- Keine erzwungenen Wortumbrüche; Schriftgröße berücksichtigt auch fette Beschriftungen.
+- Gewählte Antwortbeschriftung fett.
+- Offline-Cache aktualisiert.
 
 ## Änderungen in v0.1.7
 
