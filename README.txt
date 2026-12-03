@@ -1,3 +1,3 @@
-MMM v0.1.6
+MMM v0.1.7
 Die aktuelle Projektdokumentation befindet sich in README.md.
 https://github.com/JohannesWiesner/mensi-mood-measurement/blob/main/README.md
