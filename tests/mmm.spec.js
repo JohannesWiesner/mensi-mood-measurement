@@ -67,3 +67,32 @@ test('offline reload retains and saves answers',async({page,context,browserName}
  await page.reload();await expect(answer(page,'i0',1)).toHaveAttribute('aria-pressed','true');
  await answer(page,'i0',2).click();await expect(answer(page,'i0',2)).toHaveAttribute('aria-pressed','true');
 });
+
+test('offline navigation with real server shutdown',async({page,context})=>{
+ const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
+ const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png'};
+ const server=http.createServer(async(req,res)=>{
+  try{const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
+   if(!['index.html','app.js','sw.js','manifest.json','icon.png','icon512.png'].includes(name)){res.writeHead(404).end();return}
+   const data=await fs.readFile(path.join(process.cwd(),name));res.writeHead(200,{'Content-Type':types[path.extname(name)],'Cache-Control':'no-store'});res.end(data);
+  }catch{res.writeHead(500).end()}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ try{
+  await page.goto(origin+'/');
+  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+  const cached=await page.evaluate(async()=>Promise.all(['./','./index.html','./app.js','./manifest.json','./icon.png','./icon512.png'].map(async p=>!!(await caches.match(new URL(p,location.href))))));
+  expect(cached).toEqual([true,true,true,true,true,true]);
+  await answer(page,'i0',1).click();
+  await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
+  await expect(fetch(origin+'/')).rejects.toThrow();
+  await page.reload();
+  await expect(answer(page,'i0',1)).toHaveAttribute('aria-pressed','true');
+  await answer(page,'i0',2).click();
+  await page.reload();
+  await expect(answer(page,'i0',2)).toHaveAttribute('aria-pressed','true');
+ }finally{if(server.listening){await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()})}}
+});
