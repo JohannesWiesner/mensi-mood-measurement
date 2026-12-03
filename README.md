@@ -1,0 +1,101 @@
+# Mensi-Mood-Measurement (MMM)
+
+Version 0.1.6 · Lokale, installierbare Progressive Web App (PWA) zur täglichen Erfassung von Menstruationsbeschwerden und Wohlbefinden.
+
+**[App öffnen](https://johanneswiesner.github.io/mensi-mood-measurement/)**
+
+## Funktionen
+
+- Tägliche Befragung mit automatisch ausgewähltem lokalem Datum; frühere Tage können ausgewählt und bearbeitet werden.
+- Ein Eintrag pro Datum und Fragebogen, automatische Speicherung als Entwurf, manuelles Abschließen.
+- Eigene Fragebögen und Items mit Namen, Variablennamen, Beschreibung, Reihenfolge, ganzzahligen Antwortcodes und frei definierbaren Beschriftungen.
+- Alle Standarditems und neuen Items sind zunächst Pflichtitems. Die Checkbox in den Einstellungen kann individuell deaktiviert werden.
+- Bei optionalen Items entfernt erneutes Antippen der ausgewählten Antwort den Wert. Bei Pflichtitems bleibt die Auswahl bestehen.
+- Responsive Antwortbuttons: Schriftgröße 11–16 px, anhand der Wortbreite angepasst; möglichst eine Buttonreihe, bei Platzmangel mehrere Reihen.
+- Verlauf, itembezogene Statistik, CSV-Export im Langformat sowie JSON-Backup und Wiederherstellung.
+
+## Standardfragebogen
+
+| Item | Variable | Codes |
+| --- | --- | --- |
+| Blutung | bleeding | 0–3 |
+| Krämpfe | cramps | 0–5 |
+| Rückenschmerzen | back_pain | 0–5 |
+| Schlaf | sleep | −3 bis +3 |
+| Essen | eating | −2 bis +2 |
+| Wohlbefinden | wellbeing | −3 bis +3 |
+| Anspannung | tension | 0–5 |
+| Negative Kognitionen | negative_cognitions | 0–5 |
+| Einsamkeit | loneliness | 0–5 |
+| Selbstwert | self_esteem | −3 bis +3 |
+| Sensibilität | sensitivity | 0–5 |
+| Kontrollerleben | perceived_control | −3 bis +3 |
+| Wut | anger | 0–5 |
+| Konflikt | conflict | 0–2 |
+
+Antwortcodes werden intern gespeichert; in der täglichen Befragung erscheinen die Beschriftungen. Fehlende Antworten sind keine Nullwerte.
+
+## Installation
+
+### Android (z. B. Fairphone 5)
+
+1. App-Link in Chrome öffnen.
+2. Im Browsermenü „Zum Startbildschirm hinzufügen“ bzw. „Installieren“ wählen.
+3. App einmal vollständig online laden.
+
+### iPhone
+
+1. App-Link in Safari öffnen.
+2. Teilen → Zum Home-Bildschirm wählen.
+3. App einmal vollständig online laden.
+
+Nach erfolgreichem Laden und Einrichtung des Service Workers ist Offline-Nutzung möglich.
+
+### Linux / lokale Entwicklung
+
+```bash
+git clone https://github.com/JohannesWiesner/mensi-mood-measurement.git
+cd mensi-mood-measurement
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Im Browser http://localhost:8000 öffnen. Immer dieselbe Adresse und denselben Browser verwenden, um auf dieselben lokalen Daten zuzugreifen.
+
+## Fragebogenversionen und Statistik
+
+Änderungen an Fragebögen erzeugen neue Versionen. Bestehende Einträge behalten grundsätzlich ihre ursprüngliche Definition; entfernte Items bleiben in alten Einträgen erhalten. Ausnahme seit v0.1.6: Pflichtitem-Einstellungen werden anhand stabiler Item-IDs auch für heutige, noch nicht abgeschlossene Einträge aktualisiert. Historische und abgeschlossene Einträge werden dadurch nicht verändert.
+
+Die Statistik enthält auch Entwürfe, ignoriert fehlende Antworten und wertet geänderte Antwortskalen getrennt aus. Die App erstellt keine medizinische Diagnose.
+
+## Datenschutz und Datensicherung
+
+- Daten liegen im LocalStorage des jeweiligen Browsers (Schlüssel `mmm-v1`), nicht auf dem Webserver.
+- Keine externen Bibliotheken, Benutzerkonten oder serverseitige Datensynchronisation.
+- Regelmäßig unter Einstellungen ein JSON-Backup exportieren. Backups und CSV-Dateien sind unverschlüsselt und können sensible Gesundheitsdaten enthalten.
+- Gerätewechsel: JSON-Backup exportieren und auf dem Zielgerät importieren. Ein Import ersetzt die vorhandenen lokalen Daten.
+
+## Updates und Erstinstallation testen
+
+Bei Updates zunächst die App schließen und online neu öffnen. Der Service Worker verwaltet den Offline-Cache.
+
+Für einen Erstinstallationstest auf Android: App deinstallieren, in Chrome unter Einstellungen → Website-Einstellungen → Alle Websites die Daten für `johanneswiesner.github.io` löschen und die App erneut installieren. Menünamen können je nach Chrome-Version abweichen.
+
+**Achtung:** Das Löschen von Websitedaten entfernt auch Fragebogenantworten und Einstellungen; andere Projekte auf derselben Origin können betroffen sein. Vorher JSON-Backup erstellen.
+
+Erwarteter Zustand nach einer Erstinstallation: 14 Standarditems, alle Pflichtitem-Checkboxen aktiviert, keine historischen Einträge.
+
+## Technischer Aufbau
+
+- `index.html`: Oberfläche und CSS
+- `app.js`: Fragebögen, Eingabelogik, lokale Speicherung, Statistik und Export
+- `manifest.json`: PWA-Metadaten
+- `sw.js`: Offline-Cache
+- `icon.png`, `icon512.png`: App-Icons
+
+## Änderungen in v0.1.6
+
+- Schriftgröße anhand tatsächlicher Wortbreiten anpassen, um unschöne Wortumbrüche zu reduzieren.
+- Änderungen an Pflichtitem-Einstellungen auf den heutigen offenen Entwurf übertragen.
+- Offline-Cache aktualisiert.
+
+Ein praktischer Gerätetest der Änderungen ist noch ausstehend.
